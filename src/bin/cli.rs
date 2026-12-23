@@ -187,6 +187,12 @@ fn has_repo_prefix(path: &str) -> bool {
 }
 
 fn resolve_path(input: &str, active_repo: Option<&str>) -> String {
+    // Accept `file:///` URIs (e.g. copied from an editor/LSP "Go to Definition")
+    // by stripping the scheme prefix. This makes
+    //   cli file:///internal/ui/confirm/confirm.go file:///internal/app/save.go
+    // behave exactly like
+    //   cli internal/ui/confirm/confirm.go internal/app/save.go
+    let input = input.strip_prefix("file:///").unwrap_or(input);
     let clean_input = input.strip_prefix('/').unwrap_or(input);
     let with_src = if should_auto_prefix_src(clean_input) {
         format!("src/{}", clean_input)
